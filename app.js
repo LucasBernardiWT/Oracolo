@@ -121,11 +121,11 @@
       <div class="card-inner">
         <div class="card-back"></div>
         <div class="card-face">
-          <span class="num"></span><span class="sym"></span><span class="name"></span>
+          <span class="num"></span><div class="art"></div><span class="name"></span>
         </div>
       </div>`;
     el.querySelector('.num').textContent = roman(a.n);
-    el.querySelector('.sym').textContent = a.sym + '\uFE0E'; // forza il glifo testuale (no emoji su iOS)
+    el.querySelector('.art').innerHTML = ART[id]; // disegno statico da art.js
     el.querySelector('.name').textContent = a.name;
     return el;
   }
