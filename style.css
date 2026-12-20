@@ -1,0 +1,269 @@
+:root {
+  --night: #0b0820;
+  --deep: #140c2c;
+  --violet: #2b1b52;
+  --gold: #d4af6a;
+  --gold-soft: rgba(212, 175, 106, .55);
+  --gold-faint: rgba(212, 175, 106, .22);
+  --ink: #ece4f7;
+  --mist: #a99cc4;
+  /* larghezza carta: si adatta a larghezza e altezza dello schermo */
+  --cw: min(26vw, 112px, 11.5dvh);
+  --ch: calc(var(--cw) * 1.7);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse 120% 80% at 50% 0%, #26174d 0%, var(--night) 55%, #05040d 100%) fixed;
+  color: var(--ink);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2.2dvh, 22px);
+  padding: calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 14px);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.brand {
+  font-family: 'Cinzel', serif;
+  letter-spacing: .45em;
+  text-transform: uppercase;
+  font-size: .78rem;
+  color: var(--gold);
+  opacity: .85;
+  padding-left: .45em;
+}
+
+/* ---- La voce dello spirito ---- */
+.voice {
+  width: 100%;
+  min-height: 8.5em;
+  max-height: 30dvh;
+  overflow-y: auto;
+  text-align: center;
+  font-size: clamp(1.12rem, 4.6vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.38;
+  scrollbar-width: none;
+  cursor: pointer;
+}
+.voice::-webkit-scrollbar { display: none; }
+.voice p { margin: .3em 0; text-shadow: 0 0 18px rgba(180, 140, 255, .35); }
+.voice p.title {
+  font-family: 'Cinzel', serif; font-style: normal; color: var(--gold);
+  font-size: .95em; letter-spacing: .06em;
+}
+
+/* Rivelazione dei caratteri: l'inchiostro affiora dal nulla */
+.voice .w { white-space: nowrap; }
+.voice .ch {
+  opacity: 0;
+  animation: reveal .9s cubic-bezier(.25, .6, .3, 1) forwards;
+}
+.voice p.instant .ch { animation: none; opacity: 1; }
+@keyframes reveal {
+  0%   { opacity: 0;  filter: blur(7px); text-shadow: 0 0 0 transparent; }
+  40%  { opacity: .9; filter: blur(1.5px); text-shadow: 0 0 14px rgba(245, 205, 125, .95), 0 0 4px rgba(255, 230, 170, .9); }
+  100% { opacity: 1;  filter: blur(0); text-shadow: 0 0 18px rgba(180, 140, 255, .35); }
+}
+.voice p.title .ch { animation-name: reveal-gold; }
+@keyframes reveal-gold {
+  0%   { opacity: 0;  filter: blur(7px); text-shadow: 0 0 0 transparent; }
+  40%  { opacity: .9; filter: blur(1.5px); text-shadow: 0 0 18px rgba(255, 215, 130, 1); }
+  100% { opacity: 1;  filter: blur(0); text-shadow: 0 0 12px rgba(212, 175, 106, .5); }
+}
+
+/* ---- Nome ---- */
+.name-form { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; animation: fade .8s ease; }
+.name-form[hidden] { display: none; }
+.name-form input {
+  width: min(80%, 300px);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--gold-soft);
+  color: var(--ink);
+  font: italic 1.5rem 'Cormorant Garamond', Georgia, serif;
+  text-align: center;
+  padding: 6px 4px;
+  outline: none;
+}
+.name-form input::placeholder { color: var(--mist); opacity: .6; }
+.name-form input:focus { border-bottom-color: var(--gold); }
+.name-form button, .link {
+  font-family: 'Cinzel', serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid var(--gold-soft);
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.link { border: 0; padding: 6px; font-size: .68rem; letter-spacing: .12em; color: var(--mist); text-transform: none; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: .95rem; }
+
+/* ---- Il mazzo ---- */
+.deck {
+  position: relative;
+  width: calc(var(--cw) * 1.08);
+  height: calc(var(--ch) * 1.08);
+  margin: 6px 0 4px;
+  cursor: default;
+  outline: none;
+  transition: opacity .8s ease, transform .8s ease, height .8s ease, margin .8s ease;
+}
+.deck .layer { position: absolute; inset: 0; border-radius: 10px; }
+.deck .layer:nth-child(1) { transform: translate(6px, 6px) rotate(3deg); opacity: .55; }
+.deck .layer:nth-child(2) { transform: translate(3px, 3px) rotate(-2deg); opacity: .75; }
+.deck .layer:nth-child(3) { transform: translate(1px, 1px) rotate(1deg); }
+.deck.ready { cursor: pointer; }
+.deck.ready .layer:last-child { animation: pulse 2.6s ease-in-out infinite; }
+.deck.ready:active { transform: scale(.97); }
+.deck.dim { opacity: .35; }
+.deck.spent { opacity: 0; transform: scale(.85); height: 0; margin: 0; pointer-events: none; }
+
+.deck.away { opacity: 0; pointer-events: none; transition-duration: .3s; }
+
+/* Rimescolio: le carte del mazzo si scambiano di posto */
+.deck.shuffling .layer:nth-child(odd)  { animation: shuffle-l .45s ease-in-out 3; }
+.deck.shuffling .layer:nth-child(even) { animation: shuffle-r .45s ease-in-out 3; }
+@keyframes shuffle-l { 50% { transform: translateX(-22px) rotate(-7deg); } }
+@keyframes shuffle-r { 50% { transform: translateX(22px) rotate(6deg); } }
+
+/* ---- Ventaglio ---- */
+.table { position: relative; display: grid; place-items: center; }
+.fan { position: absolute; inset: 0; z-index: 10; }
+.fan[hidden] { display: none; }
+.fan-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--cw) * .9);
+  height: calc(var(--ch) * .9);
+  margin: 0 0 0 calc(var(--cw) * -.45);
+  padding: 0;
+  transform-origin: 50% 150%;
+  transform: rotate(var(--a));
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .45s ease, box-shadow .3s;
+  cursor: pointer;
+  font: inherit;
+}
+.fan-card:active, .fan-card:hover { box-shadow: 0 0 22px rgba(212, 175, 106, .45), inset 0 0 0 4px var(--deep), inset 0 0 0 5px var(--gold); }
+.fan-card.picked {
+  transform: rotate(var(--a)) translateY(-26px);
+  box-shadow: 0 0 34px rgba(212, 175, 106, .75), inset 0 0 0 4px var(--deep), inset 0 0 0 5px var(--gold);
+  z-index: 2;
+}
+.fan.chosen .fan-card:not(.picked) { opacity: 0; pointer-events: none; }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(212, 175, 106, .2), inset 0 0 0 4px var(--deep), inset 0 0 0 5px var(--gold-soft); }
+  50%      { box-shadow: 0 0 34px rgba(212, 175, 106, .55), inset 0 0 0 4px var(--deep), inset 0 0 0 5px var(--gold); }
+}
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- Dorso della carta ---- */
+.card-back {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 17%, var(--gold-soft) 17.6% 18.6%, transparent 19.2% 27%, var(--gold-faint) 27.4% 28%, transparent 28.6%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(212, 175, 106, .07) 0 6deg, transparent 6deg 12deg),
+    linear-gradient(160deg, var(--violet), var(--deep));
+  border: 1px solid var(--gold-soft);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5), inset 0 0 0 4px var(--deep), inset 0 0 0 5px var(--gold-soft);
+  border-radius: 10px;
+}
+.card-back::after {
+  content: '☾\FE0E';
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--gold);
+  font-size: calc(var(--cw) * .28);
+  text-shadow: 0 0 10px rgba(212, 175, 106, .6);
+}
+
+/* ---- Stesa ---- */
+.spread {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cw));
+  gap: clamp(12px, 4vw, 22px);
+  justify-content: center;
+}
+.pos { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pos span {
+  font-family: 'Cinzel', serif;
+  font-size: .62rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--mist);
+  padding-left: .22em;
+}
+.slot {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  border: 1px dashed var(--gold-faint);
+  border-radius: 10px;
+  transition: border-color .4s;
+}
+.slot.filled { border-color: transparent; cursor: pointer; }
+.slot.active .card { box-shadow: 0 0 28px rgba(212, 175, 106, .6); }
+.slot .card { position: absolute; inset: 0; }
+
+/* ---- Carta (3D) ---- */
+.card { perspective: 900px; border-radius: 10px; transition: box-shadow .5s; z-index: 5; }
+.card.flying { z-index: 50; }
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .85s cubic-bezier(.3, .7, .2, 1);
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+.card .card-back, .card .card-face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.card-face {
+  transform: rotateY(180deg);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(212, 175, 106, .18), transparent 55%),
+    linear-gradient(170deg, #3a2463, #170e31);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .55), inset 0 0 0 3px #170e31, inset 0 0 0 4px var(--gold-soft);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 9% 6% 10%;
+  color: var(--gold);
+  text-align: center;
+}
+.card.reversed .card-face { transform: rotateY(180deg) rotate(180deg); }
+.card-face .num { font-family: 'Cinzel', serif; font-size: calc(var(--cw) * .13); letter-spacing: .08em; }
+.card-face .sym { font-size: calc(var(--cw) * .46); line-height: 1; text-shadow: 0 0 14px rgba(212, 175, 106, .7); }
+.card-face .name { font-family: 'Cinzel', serif; font-size: calc(var(--cw) * .09); line-height: 1.15; letter-spacing: .02em; }
+
+/* ---- Piè di pagina ---- */
+.foot {
+  margin-top: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: .95rem; color: var(--mist); font-style: italic; text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck.ready .layer:last-child { animation: none; }
+  .card-inner { transition-duration: .01s; }
+}
