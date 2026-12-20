@@ -68,4 +68,11 @@ const ARCANA = [
   { n: 21, name: 'Il Mondo', g: 'm', sym: '⊕', k: 'compimento', kr: 'incompiuto',
     up: "Il cerchio si chiude: realizzazione, completezza, un traguardo raggiunto. Il mondo è aperto davanti a te.",
     rev: "Manca un ultimo passo per chiudere il cerchio. Qualcosa lasciato a metà chiede di essere completato." },
+  // Carta speciale, fuori dal mazzo: non esce mai a caso, solo nei giorni indicati
+  // da un profilo (vedi "special" in sara.js).
+  { n: '✦', name: 'Il Bassotto', g: 'm', special: true, k: 'amore', kr: 'amore',
+    up: "Questa carta non esiste in nessun altro mazzo. È apparsa solo per te, e solo oggi.",
+    rev: "Questa carta non esiste in nessun altro mazzo. È apparsa solo per te, e solo oggi." },
 ];
+// quante carte si possono pescare a caso (gli Arcani Maggiori, senza la carta speciale)
+const DECK_SIZE = 22;

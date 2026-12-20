@@ -2,9 +2,13 @@
 // Si aggiungono al significato generale della carta (cards.js).
 // Sono allusioni, non dichiarazioni: devono sembrare intuizioni dello spirito.
 // Temi nascosti: lo stage in QA, il sogno del marketing farmaceutico, una casa
-// tutta sua, il bassotto, la forza di essere partita lontano da casa.
-const DEDICA = {
+// tutta sua, la forza di essere partita lontano da casa.
+// Il bassotto non compare mai nelle carte: è la visione finale (lastVision).
+const PROFILE_SARA = {
   name: 'Sara',
+  puppy: true, // la sorpresa del bassottino nella visione finale
+  // In questi giorni la terza carta (il Futuro) non è casuale: è la carta speciale del bassotto.
+  special: { days: ['2026-12-20', '2026-12-21'], card: 22 },
   cards: [
     /* 0 Il Matto */ {
       up: "Hai già fatto un salto così, una volta: hai lasciato le tue radici e sei atterrata in piedi. La carta dice che non sarà l'ultimo.",
@@ -25,7 +29,7 @@ const DEDICA = {
       up: "Sulla tua strada c'è qualcuno che ha già fatto il cammino che desideri. Un incontro, un consiglio, un caffè che cambia tutto: cercalo.",
       rev: "Il percorso che altri hanno tracciato per te non è l'unico. Hai il diritto di uscire dal sentiero." },
     /* 6 Gli Amanti */ {
-      up: "Una scelta del cuore si avvicina. E vedo un amore fedele, uno di quelli che ti aspettano alla porta e non ti chiedono niente in cambio.",
+      up: "Una scelta del cuore si avvicina, e il cuore conosce già la risposta. Fidati di ciò che ti fa sentire a casa.",
       rev: "Sei divisa tra la sicurezza di ciò che hai e il desiderio di ciò che vuoi. Ascolta quale dei due ti fa battere il cuore." },
     /* 7 Il Carro */ {
       up: "È la carta del cambio di rotta. Vedo una nuova strada, un nuovo ruolo, e le redini salde nelle tue mani.",
@@ -40,7 +44,7 @@ const DEDICA = {
       up: "Ciò che vivi ora è una tappa, non la destinazione. La ruota sta già girando: l'occasione arriverà quando meno te lo aspetti.",
       rev: "Ti sembra di girare a vuoto, ma la ruota non si ferma mai davvero. Il tuo momento è rimandato, non cancellato." },
     /* 11 La Forza */ {
-      up: "Hai lasciato tutto per inseguire qualcosa: pochi ne avrebbero il coraggio. E la belva da domare, un giorno, avrà le zampe corte e un carattere testardo.",
+      up: "Hai lasciato tutto per inseguire qualcosa: pochi ne avrebbero il coraggio. Quella forza gentile è ancora tutta lì, dentro di te.",
       rev: "I giorni grigi non dicono chi sei. Ricorda il giorno in cui sei partita, e quanto eri sicura di te." },
     /* 12 L'Appeso */ {
       up: "Questo periodo sembra fermo, ma stai guardando un mondo dall'interno, da un'angolazione che pochi conoscono. Un giorno sarà questo a renderti diversa.",
@@ -58,20 +62,23 @@ const DEDICA = {
       up: "Uno scossone potrebbe arrivare all'improvviso. Non temerlo: abbatterà solo ciò che non ti somigliava.",
       rev: "Stai rimandando una decisione. Ma ciò che è costruito su basi fragili prima o poi cede: meglio che sia tu a scegliere quando." },
     /* 17 La Stella */ {
-      up: "La tua stella brilla sopra una porta con il tuo nome sul campanello. E dietro quella porta, qualcuno scodinzola.",
+      up: "La tua stella brilla sopra una porta con il tuo nome sul campanello. Una casa che aspetta solo te.",
       rev: "Quando il sogno ti sembra lontano, ricorda quanta strada hai fatto dal giorno in cui sei partita." },
     /* 18 La Luna */ {
       up: "Non tutto ciò che ti preoccupa è reale. Le paure notturne sul futuro sono ombre: alla luce del giorno sono molto più piccole.",
       rev: "Le incertezze si stanno diradando. Presto vedrai con chiarezza quale porta bussare." },
     /* 19 Il Sole */ {
-      up: "Vedo mattine luminose: una chiave che gira in una serratura tutta tua, due orecchie lunghe che corrono a salutarti, un lavoro che ti fa sentire al posto giusto.",
+      up: "Vedo mattine luminose: una chiave che gira in una serratura tutta tua, un lavoro che ti fa sentire al posto giusto.",
       rev: "La felicità che cerchi è più vicina di quanto credi. Concediti di festeggiare anche le piccole vittorie." },
     /* 20 Il Giudizio */ {
       up: "Qualcosa ti chiama, e tu lo senti da tempo. Rispondi: scrivi quella lettera, bussa a quella porta.",
       rev: "Non giudicarti per non essere ancora dove vuoi. Sei esattamente nel punto da cui si parte." },
     /* 21 Il Mondo */ {
-      up: "Il cerchio si chiude: il posto giusto, una casa che sia solo tua, un amico fedele ai tuoi piedi. Il mondo è pronto ad accoglierti.",
+      up: "Il cerchio si chiude: il posto giusto, una casa che sia solo tua. Il mondo è pronto ad accoglierti.",
       rev: "Manca poco. Un ultimo sforzo, e il cerchio sarà completo." },
+    /* 22 Il Bassotto (carta speciale) */ {
+      up: "Vedo un compagno dal passo buffo e dal cuore enorme che ti aspetta. Il tuo futuro ha quattro zampe corte e due orecchie lunghissime.",
+      rev: "Vedo un compagno dal passo buffo e dal cuore enorme che ti aspetta. Il tuo futuro ha quattro zampe corte e due orecchie lunghissime." },
   ],
   // Saluto iniziale (prima carta del giorno)
   greeting: [
@@ -82,9 +89,16 @@ const DEDICA = {
   ],
   // Chiusura della lettura: ne viene scelta una diversa ogni giorno
   dreams: [
-    'Vedo una porta tutta tua, un passo leggero che ti corre incontro, un lavoro in cui le tue idee arrivano alle persone. La strada c\'è, e la stai già percorrendo.',
+    'Vedo una porta tutta tua e un lavoro in cui le tue idee arrivano alle persone. La strada c\'è, e la stai già percorrendo.',
     'Ciò che desideri non è un miraggio: è una porta che si apre a chi bussa con ostinazione. E tu ne hai da vendere.',
-    'Un giorno girerai la chiave di casa tua, e qualcuno di molto piccolo e molto felice verrà a salutarti. Le carte lo hanno visto.',
+    'Un giorno girerai la chiave di casa tua, e sarà il suono più bello del mondo. Le carte lo hanno visto.',
     'Sei partita da sola e sei ancora in piedi. Ciò che desideri non è troppo: è esattamente ciò che ti spetta.',
+  ],
+  // L'ultimo messaggio di ogni lettura: la sorpresa del bassotto,
+  // che nello stesso momento compare disegnato sulla carta del Futuro.
+  lastVision: [
+    'Ma prima di lasciarti andare… guarda ancora l\'ultima carta.',
+    'Vedo un bassottino bellissimo e coccolone che ti corre incontro. Ti amerà tantissimo, Sara: le carte non mentono.',
+    'Torna da me domani.',
   ],
 };

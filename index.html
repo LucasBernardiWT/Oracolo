@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -29,6 +29,12 @@
       <div class="card-back layer"></div>
     </div>
     <div id="fan" class="fan" hidden></div>
+    <form id="nameForm" class="name-form" hidden autocomplete="on">
+      <input id="nameInput" name="given-name" type="text" autocomplete="given-name"
+             autocapitalize="words" spellcheck="false" maxlength="24"
+             placeholder="Il tuo nome" aria-label="Il tuo nome">
+      <button type="submit">Entra</button>
+    </form>
     </div>
 
     <div class="spread">
@@ -39,12 +45,14 @@
 
     <footer class="foot">
       <span id="countdown"></span>
+      <button id="notMe" class="link" type="button" hidden></button>
     </footer>
   </main>
 
-  <script src="cards.js"></script>
-  <script src="sara.js"></script>
-  <script src="art.js"></script>
-  <script src="app.js"></script>
+  <script src="cards.js?v=4"></script>
+  <script src="sara.js?v=4"></script>
+  <script src="people.js?v=4"></script>
+  <script src="art.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

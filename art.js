@@ -1,6 +1,6 @@
 // Illustrazioni dei 22 Arcani: disegno a tratto dorato, in SVG (viewBox 100 x 120).
 // Ogni disegno riprende l'iconografia classica e ciò che la carta dice a Sara
-// (sara.js): il bassotto compare dove il testo parla di lui.
+// (sara.js). Il bassotto è la sorpresa finale: compare solo sulla carta del Futuro.
 const ART = (() => {
   const f = (v) => +v.toFixed(2);
   const FILL = 'fill="currentColor" stroke="none"';
@@ -78,12 +78,12 @@ const ART = (() => {
 
   // ---------- le carte ----------
   const cards = [
-    /* 0 Il Matto: il viandante parte, il bassotto gli salta ai talloni */
+    /* 0 Il Matto: il viandante parte verso l'ignoto */
     `${sky([[84, 18, 3], [62, 14, 2]])}
      <circle cx="24" cy="22" r="7"/>${rays(24, 22, 10, 14, 10)}
      <path d="M6 96H56L62 114" ${SOFT}/>
      ${fig(44, 96, 1.05, { arms: 'M-3 -27L-9 -17M3 -27L10 -33', extra: '<path d="M2 -30L20 -46"/><circle cx="21" cy="-47" r="4.5" fill="currentColor" fill-opacity=".16"/>' })}
-     ${dog(20, 86, 0.42)}`,
+     <path d="M22 72q-6 -6 -8 0q2 5 8 0q6 -6 8 0q-2 5 -8 0M22 72v4" ${SOFT}/>`,
 
     /* 1 Il Bagatto: il tavolo degli strumenti, tra cui una provetta */
     `${inf(50, 16, 22)}
@@ -134,11 +134,11 @@ const ART = (() => {
      <path d="M44 92q-2 -3 0 -6q2 -3 0 -6M51 92q-2 -3 0 -6q2 -3 0 -6" stroke-dasharray="2 1.5"/>
      ${sky([[18, 22, 2], [82, 22, 2]])}`,
 
-    /* 6 Gli Amanti: la freccia d'amore e un amore fedele a quattro zampe */
+    /* 6 Gli Amanti: la freccia d'amore, una scelta del cuore */
     `${heart(50, 26, 12)}<path d="M28 38L72 14M72 14L65 14M72 14L69 20.5M28 38L24 35M28 38L27 42"/>
      ${heart(50, 82, 3, FILL)}
-     ${fig(30, 104, 1, { arms: 'M-3 -27L-8 -16M3 -27L12 -20', flip: false })}
-     ${dog(68, 96, 0.5, true)}
+     ${fig(32, 104, 1, { arms: 'M-3 -27L-8 -16M3 -27L12 -20' })}
+     ${fig(68, 104, 1, { arms: 'M-3 -27L-8 -16M3 -27L12 -20', flip: true })}
      ${ground(104)}
      ${sky([[14, 14, 2], [86, 40, 2]])}`,
 
@@ -175,10 +175,11 @@ const ART = (() => {
      <path d="M78 26A40 40 0 0 1 90 50M86 44L90 50L93 43M22 90A40 40 0 0 1 10 66M14 72L10 66L7 73"/>
      ${sky([[12, 14, 2.4], [88, 106, 2.4]])}<path d="M40 104H60M50 90V104"/>`,
 
-    /* 11 La Forza: la belva da domare ha le zampe corte */
+    /* 11 La Forza: la belva domata con dolcezza */
     `${inf(38, 48, 14)}
      ${fig(38, 104, 1.1, { arms: 'M-3 -27L-8 -16M3 -27L16 -18' })}
-     ${dog(68, 96, 0.55, true)}
+     ${star(67, 90, 12, 8.5, 12, SOFT)}<circle cx="67" cy="90" r="6.5"/>
+     <circle cx="64.5" cy="88.5" r=".9" ${FILL}/><circle cx="69.5" cy="88.5" r=".9" ${FILL}/><path d="M66 92H68L67 93.5ZM67 93.5V95M65 95.5Q67 97 69 95.5"/>
      ${ground(104)}
      <path d="M14 104V96M12 98L14 96L16 98M88 104V98M86 100L88 98L90 100"/>
      ${sky([[20, 20, 2], [80, 26, 2.4], [60, 14, 1.6]])}`,
@@ -227,12 +228,11 @@ const ART = (() => {
      <circle cx="24" cy="74" r="1.2" ${FILL}/><circle cx="18" cy="90" r="1.2" ${FILL}/><circle cx="78" cy="84" r="1.2" ${FILL}/><circle cx="84" cy="100" r="1.2" ${FILL}/>
      ${ground(112)}`,
 
-    /* 17 La Stella: una porta col tuo nome, e qualcuno che scodinzola */
+    /* 17 La Stella: una porta col tuo nome sul campanello */
     `${star(50, 22, 14, 5, 8, SOFT)}
      ${sky([[18, 16, 2.6], [82, 14, 2.6], [24, 40, 1.8], [78, 40, 1.8], [12, 56, 1.6], [88, 58, 1.6]])}
      ${house(46, 106, 36, 30)}
      <circle cx="58" cy="90" r="1.3"/><path d="M55 84H62"/>
-     ${dog(76, 100, 0.36, true)}
      ${ground(106)}`,
 
     /* 18 La Luna: sogni, ombre e paure notturne */
@@ -243,13 +243,12 @@ const ART = (() => {
      <path d="M30 104q4 -2 8 0M62 108q4 -2 8 0" stroke-dasharray="2 2"/>
      ${sky([[16, 16, 2], [84, 18, 2]])}`,
 
-    /* 19 Il Sole: mattine luminose e due orecchie lunghe che corrono */
+    /* 19 Il Sole: mattine luminose e la chiave di casa tua */
     `<circle cx="50" cy="32" r="13" ${SOFT}/>${rays(50, 32, 16, 24, 16)}${rays(50, 32, 16, 20, 16, Math.PI / 16)}
      <path d="M8 84H92M8 76H92M8 76V84M92 76V84M20 76V84M36 76V84M52 76V84M68 76V84M84 76V84"/>
      <path d="M16 76V62"/><circle cx="16" cy="58" r="4" ${SOFT}/>${rays(16, 58, 4, 7, 10)}
      <path d="M84 76V60"/><circle cx="84" cy="56" r="4" ${SOFT}/>${rays(84, 56, 4, 7, 10)}
-     ${dog(50, 100, 0.56)}
-     <path d="M14 98H24M12 102H20" stroke-dasharray="3 2"/>
+     ${key(50, 98, 90)}
      ${ground(112)}`,
 
     /* 20 Il Giudizio: una chiamata, e la lettera da scrivere */
@@ -261,7 +260,7 @@ const ART = (() => {
      <path d="M30 80V74M39 80V72M48 80V74" stroke-dasharray="2 2"/>
      <path d="M8 112q10 -6 20 0q10 6 20 0q10 -6 20 0q10 6 24 0"/>`,
 
-    /* 21 Il Mondo: la corona d'alloro attorno a casa, e un amico fedele */
+    /* 21 Il Mondo: la corona d'alloro attorno a una casa tutta tua */
     `<ellipse cx="50" cy="62" rx="27" ry="40"/>
      ${Array.from({ length: 30 }, (_, i) => {
         const t = (i / 30) * 2 * Math.PI;
@@ -271,13 +270,34 @@ const ART = (() => {
         return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.4" ry="1.3" transform="rotate(${f(ang)} ${f(x)} ${f(y)})" fill="currentColor" fill-opacity=".35"/>`;
       }).join('')}
      <path d="M46 20L54 24M46 24L54 20M46 100L54 104M46 104L54 100"/>
-     ${house(46, 84, 20, 16)}
-     ${dog(64, 80, 0.24, true)}
+     ${house(50, 84, 20, 16)}
      <path d="M30 84H72"/>
      ${heart(50, 46, 4, FILL)}
      ${sky([[10, 12, 3], [90, 12, 3], [10, 110, 3], [90, 110, 3]])}`,
+
+    /* 22 Il Bassotto: la carta speciale, un bassottino coccolone al centro */
+    `${moon(20, 18, 6)}${sky([[82, 14, 3], [64, 24, 1.8], [40, 12, 2], [88, 38, 2], [12, 44, 1.8]])}
+     <path d="M12 92A38 38 0 0 1 88 92" stroke-dasharray="1.5 3"/>
+     ${heart(80, 52, 3.4, FILL)}${heart(88, 62, 2, FILL)}
+     ${dog(50, 80, 1.25)}
+     ${ground(94, 10, 90)}
+     <path d="M18 94l2 -4l2 4M28 94l1.5 -3l1.5 3M72 94l1.5 -3l1.5 3M82 94l2 -4l2 4"/>
+     <path d="M41 104H59M41 108H59"/><circle cx="40" cy="104" r="2.2"/><circle cx="40" cy="108" r="2.2"/><circle cx="60" cy="104" r="2.2"/><circle cx="60" cy="108" r="2.2"/>`,
   ];
 
-  return cards.map((inner) =>
-    `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`);
+  const wrap = (inner, box) =>
+    `<svg viewBox="${box}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+  // La sorpresa: sotto il disegno della carta del Futuro, un bassottino con un cuore.
+  // Se la carta è capovolta lo disegno sopra e ruotato: girata la carta, resta dritto e in basso.
+  const puppy = (cx, cy) => `${dog(cx - 3, cy, 0.48)}${heart(cx + 22, cy - 8, 2.8, FILL)}`;
+
+  return {
+    get: (id, withPuppy = false, reversed = false) => {
+      if (!withPuppy) return wrap(cards[id], '0 0 100 120');
+      return reversed
+        ? wrap(`${cards[id]}<g class="puppy"><g transform="rotate(180 50 -11)">${puppy(50, -11)}</g></g>`, '0 -22 100 142')
+        : wrap(`${cards[id]}<g class="puppy">${puppy(50, 131)}</g>`, '0 0 100 142');
+    },
+  };
 })();

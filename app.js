@@ -7,8 +7,13 @@
   const slots = [...document.querySelectorAll('.slot')];
   const fan = $('#fan');
   const countdown = $('#countdown');
+  const form = $('#nameForm');
+  const input = $('#nameInput');
+  const notMe = $('#notMe');
 
-  const KEY_READING = 'arcana.reading';
+  const KEY_NAME = 'arcana.name';
+  // una lettura al giorno per ogni nome: chi usa lo stesso telefono ha la sua
+  const readingKey = () => `arcana.reading.${personKey(name)}`;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const POSITIONS = [
@@ -30,7 +35,7 @@
   ];
   const REACTIONS = ['Mmm…', 'Ah. Interessante.', 'Lo sentivo.', 'Questa non arriva per caso.', 'Guarda bene…', 'Eccola.'];
   const NEXT_LINES = [
-    ['Quando sei pronta, tocca di nuovo il mazzo: la seconda carta ti attende.', 'Respira. Poi torna al mazzo per la seconda carta.'],
+    ['Quando lo senti, tocca di nuovo il mazzo: la seconda carta ti attende.', 'Respira. Poi torna al mazzo per la seconda carta.'],
     ['Ancora una. Tocca il mazzo per l\'ultima carta.', 'Respira. Poi pesca l\'ultima carta.'],
   ];
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -48,23 +53,28 @@
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 80) : ms));
   const roman = (n) => {
+    if (typeof n !== 'number') return n; // carta speciale
     if (!n) return '0';
     let s = '';
     for (const [v, r] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { s += r; n -= v; }
     return s;
   };
-  const name = DEDICA.name;
+  const cleanName = (v) => v.replace(/\s+/g, ' ').trim().slice(0, 24)
+    .split(' ').map((w) => w.charAt(0).toLocaleUpperCase('it') + w.slice(1)).join(' ');
+  let name = store.get(KEY_NAME);
+  let profile = name ? profileFor(name) : null;
   let reading = null;
   let busy = false;
-  let speaking = false;
-  let fast = false;
+  let revealing = false;   // un testo sta affiorando
+  let skipReveal = false;  // tocco durante la rivelazione: mostra tutto subito
+  let tapResolve = null;   // in attesa del tocco per andare avanti
 
   // ---------- la voce dello spirito ----------
   // Ogni carattere affiora dal nulla: da sfocato e trasparente a nitido, con un bagliore dorato.
-  const REVEAL_MS = 900; // durata dell'animazione di un singolo carattere (vedi .ch in style.css)
+  const REVEAL_MS = 500; // durata dell'animazione di un singolo carattere (vedi .ch in style.css)
 
-  function buildReveal(p, text) {
-    let delay = 0;
+  function buildReveal(p, text, start = 0) {
+    let delay = start;
     for (const part of text.split(/(\s+)/)) {
       if (!part) continue;
       if (/^\s+$/.test(part)) { p.append(part); continue; }
@@ -81,39 +91,74 @@
       p.appendChild(word);
       delay += 20;
     }
-    return delay + REVEAL_MS;
+    return delay;
   }
 
-  async function say(lines, { append = false } = {}) {
-    fast = false;
-    speaking = true;
-    if (!append) voice.replaceChildren();
-    for (const line of lines) {
+  // Il testo procede a pagine: ogni pagina affiora, poi si va avanti con un tocco.
+  // Il riquadro ha altezza fissa, così le carte non si spostano mai.
+  function toPages(lines) {
+    const pages = [];
+    for (let k = 0; k < lines.length; k++) {
+      const l = lines[k];
+      // il nome della carta resta sulla stessa pagina della frase che segue
+      if (typeof l === 'object' && l.cls === 'title' && k + 1 < lines.length) { pages.push([l, lines[k + 1]]); k++; }
+      else pages.push([l]);
+    }
+    return pages;
+  }
+
+  async function showPage(page) {
+    voice.replaceChildren();
+    revealing = true;
+    skipReveal = false;
+    let end = 0;
+    for (const line of page) {
       const p = document.createElement('p');
-      if (typeof line === 'object') { p.className = line.cls; }
+      if (typeof line === 'object') {
+        if (line.cls) p.className = line.cls;
+        if (line.onShow) line.onShow();
+      }
       const text = typeof line === 'object' ? line.text : line;
       p.setAttribute('aria-label', text);
       voice.appendChild(p);
-      if (reduced || fast) {
-        p.textContent = text;
-      } else {
-        const total = buildReveal(p, text);
-        voice.scrollTop = voice.scrollHeight;
-        const t0 = performance.now();
-        while (performance.now() - t0 < total) {
-          if (fast) { p.classList.add('instant'); break; }
-          await new Promise((r) => setTimeout(r, 50));
-        }
-      }
-      voice.scrollTop = voice.scrollHeight;
-      if (!fast) await wait(350);
+      if (reduced) p.textContent = text;
+      else end = buildReveal(p, text, end ? end + 250 : 0);
     }
-    speaking = false;
+    if (!reduced) {
+      const total = end + REVEAL_MS;
+      const t0 = performance.now();
+      while (performance.now() - t0 < total) {
+        if (skipReveal) { voice.querySelectorAll('p').forEach((p) => p.classList.add('instant')); break; }
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    }
+    revealing = false;
   }
-  voice.addEventListener('click', () => { if (speaking) fast = true; });
+
+  function waitTap() {
+    voice.classList.add('waiting');
+    return new Promise((r) => { tapResolve = r; }).then(() => voice.classList.remove('waiting'));
+  }
+
+  // hold: aspetta il tocco anche dopo l'ultima pagina (quando segue un'altra frase)
+  async function say(lines, { hold = false } = {}) {
+    const pages = toPages(lines);
+    for (let i = 0; i < pages.length; i++) {
+      await showPage(pages[i]);
+      if (i < pages.length - 1 || hold) await waitTap();
+    }
+  }
+
+  // Un tocco ovunque (tranne mazzo, ventaglio e carte) completa il testo o va avanti.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.deck, .fan, .slot')) return;
+    if (revealing) { skipReveal = true; return; }
+    if (tapResolve) { const r = tapResolve; tapResolve = null; r(); }
+  });
 
   // ---------- carte ----------
-  function cardEl({ id, rev }) {
+  // pos: posizione nella stesa (0 passato, 1 presente, 2 futuro)
+  function cardEl({ id, rev }, pos) {
     const a = ARCANA[id];
     const el = document.createElement('div');
     el.className = 'card' + (rev ? ' reversed' : '');
@@ -125,13 +170,14 @@
         </div>
       </div>`;
     el.querySelector('.num').textContent = roman(a.n);
-    el.querySelector('.art').innerHTML = ART[id]; // disegno statico da art.js
+    // il bassottino appare solo sulla carta del Futuro, e solo per chi lo deve ricevere
+    el.querySelector('.art').innerHTML = ART.get(id, pos === 2 && profile.puppy && !a.special, rev);
     el.querySelector('.name').textContent = a.name;
     return el;
   }
 
   function placeCard(c, i) {
-    const el = cardEl(c);
+    const el = cardEl(c, i);
     el.classList.add('flipped');
     slots[i].appendChild(el);
     slots[i].classList.add('filled');
@@ -151,7 +197,7 @@
       from = deck.getBoundingClientRect();
     }
     const to = slots[i].getBoundingClientRect();
-    const el = cardEl(c);
+    const el = cardEl(c, i);
     el.classList.add('flying');
     const ease = 'cubic-bezier(.2,.7,.2,1)';
     Object.assign(el.style, {
@@ -177,11 +223,12 @@
   function describeLines(i) {
     const c = reading.cards[i];
     const a = ARCANA[c.id];
+    const mine = profile.cards && profile.cards[c.id]; // messaggio dedicato, se c'è
     return [
       POSITIONS[i],
       { cls: 'title', text: c.rev ? `${a.name}, ${REVERSED[a.g]}` : a.name },
       c.rev ? a.rev : a.up,
-      c.rev ? DEDICA.cards[c.id].rev : DEDICA.cards[c.id].up,
+      ...(mine ? [c.rev ? mine.rev : mine.up] : []),
     ];
   }
 
@@ -200,11 +247,20 @@
       : `${f.a.name} veglia sul tuo cammino: lascia che la sua energia ti guidi.`;
     const words = `Porta con te tre parole: ${cs.map((c) => (c.rev ? c.a.kr : c.a.k)).join(', ')}.`;
     const day = Math.floor(Date.parse(reading.date) / 864e5);
-    const dream = DEDICA.dreams[((day % DEDICA.dreams.length) + DEDICA.dreams.length) % DEDICA.dreams.length];
-    return [tone, future, dream, words, `Le carte hanno parlato, ${name}. Torna da me domani.`];
+    const ds = profile.dreams;
+    const dream = ds[((day % ds.length) + ds.length) % ds.length];
+    const vision = [...profile.lastVision];
+    if (profile.puppy) vision[0] = { text: vision[0], onShow: showPuppy };
+    return [tone, future, dream, words, `Le carte hanno parlato, ${profile.name}.`, ...vision];
   }
 
-  // ---------- il ventaglio: Sara sceglie la carta ----------
+  // La sorpresa: il bassottino affiora sulla carta del Futuro.
+  function showPuppy() {
+    slots.forEach((s, k) => s.classList.toggle('active', k === 2));
+    slots[2].classList.add('puppy-on');
+  }
+
+  // ---------- il ventaglio: si sceglie la carta ----------
   function openFan() {
     return new Promise((resolve) => {
       const n = 9;
@@ -227,7 +283,7 @@
         b.addEventListener('click', () => {
           if (chosen) return;
           chosen = true;
-          fast = true; // chiude subito la frase in corso
+          if (revealing) skipReveal = true; // chiude subito la frase in corso
           b.style.transitionDelay = '0ms';
           b.classList.add('picked');
           fan.classList.add('chosen');
@@ -239,7 +295,7 @@
       requestAnimationFrame(() => {
         [...fan.children].forEach((b, k) => b.style.setProperty('--a', `${angles[k]}deg`));
       });
-      say([pick(FAN_LINES)], { append: true });
+      say([pick(FAN_LINES)]);
     });
   }
 
@@ -258,40 +314,46 @@
   }
 
   async function draw() {
-    if (busy) { if (speaking) fast = true; return; }
+    if (busy) return;
     if (!reading || reading.cards.length >= 3) return;
     busy = true;
     refreshDeck();
 
     const i = reading.cards.length;
+    // la frase accompagna la mescolata; finita l'animazione il ventaglio si apre subito
     deck.classList.add('shuffling');
-    await say([pick(SHUFFLE_LINES[i])]);
-    await wait(500 + Math.random() * 700);
+    const talk = say([pick(SHUFFLE_LINES[i])]);
+    await wait(1350); // durata della mescolata (3 x .45s, vedi .deck.shuffling in style.css)
+    if (revealing) skipReveal = true;
+    await talk;
     deck.classList.remove('shuffling');
 
     const chosen = await openFan();
 
-    // La carta è davvero casuale: si decide nel momento in cui Sara la tocca.
+    // La carta è davvero casuale: si decide nel momento in cui viene toccata.
     const used = reading.cards.map((c) => c.id);
     let id;
-    do { id = Math.floor(Math.random() * ARCANA.length); } while (used.includes(id));
-    const card = { id, rev: Math.random() < 0.3 };
+    do { id = Math.floor(Math.random() * DECK_SIZE); } while (used.includes(id));
+    let card = { id, rev: Math.random() < 0.3 };
+    // giorno speciale: la terza carta è quella scelta per questa persona
+    const sp = profile.special;
+    if (i === 2 && sp && sp.days.includes(reading.date)) card = { id: sp.card, rev: false };
     reading.cards.push(card);
-    store.set(KEY_READING, reading); // salvata subito: niente ripescaggi ricaricando la pagina
+    store.set(readingKey(), reading); // salvata subito: niente ripescaggi ricaricando la pagina
 
     await flyToSlot(card, i, chosen);
     slots.forEach((s, k) => s.classList.toggle('active', k === i));
     const lines = describeLines(i);
-    if (Math.random() < 0.5) lines.splice(1, 0, pick(REACTIONS));
-    await say(lines);
+    if (ARCANA[card.id].special) lines.splice(1, 0, 'Oh… questa non dovrebbe essere nel mazzo.');
+    else if (Math.random() < 0.5) lines.splice(1, 0, pick(REACTIONS));
+    await say(lines, { hold: true });
 
     if (reading.cards.length < 3) {
-      await say([pick(NEXT_LINES[i])], { append: true });
+      await say([pick(NEXT_LINES[i])]);
     } else {
       await wait(900);
       slots.forEach((s) => s.classList.remove('active'));
       await say(finaleLines());
-      await say(['Tocca una carta per riascoltarne la voce.'], { append: true });
       startCountdown();
     }
     busy = false;
@@ -299,13 +361,14 @@
   }
 
   async function reread(i) {
-    if (busy) { if (speaking) fast = true; return; }
+    if (busy) return;
     if (!reading || !reading.cards[i]) return;
     busy = true;
     refreshDeck();
     slots.forEach((s, k) => s.classList.toggle('active', k === i));
-    await say(describeLines(i));
-    if (reading.cards.length < 3) await say([pick(NEXT_LINES[reading.cards.length - 1])], { append: true });
+    const more = reading.cards.length < 3;
+    await say(describeLines(i), { hold: more });
+    if (more) await say([pick(NEXT_LINES[reading.cards.length - 1])]);
     busy = false;
     refreshDeck();
   }
@@ -321,37 +384,94 @@
       if (ms <= 1000) { location.reload(); return; }
       const h = Math.floor(ms / 3.6e6);
       const m = Math.floor((ms % 3.6e6) / 6e4);
-      countdown.textContent = `Il mazzo si riaprirà tra ${h} h ${String(m).padStart(2, '0')} min`;
+      countdown.textContent = `Tocca una carta per riascoltarla\nIl mazzo si riaprirà tra ${h} h ${String(m).padStart(2, '0')} min`;
     };
     tick();
     timer = setInterval(tick, 20000);
   }
 
+  // ---------- trucco segreto (test e debug) ----------
+  // 13 tocchi rapidi sul conto alla rovescia cancellano la lettura di oggi e riaprono il mazzo.
+  let secretTaps = 0;
+  let secretTimer = null;
+  countdown.addEventListener('click', () => {
+    secretTaps++;
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(() => { secretTaps = 0; }, 1500);
+    if (secretTaps >= 13 && !busy) {
+      secretTaps = 0;
+      store.del(readingKey());
+      clearInterval(timer);
+      countdown.textContent = '';
+      start();
+    }
+  });
+
   // ---------- flusso ----------
   async function start() {
     const today = todayKey();
-    const saved = store.get(KEY_READING);
+    const saved = store.get(readingKey());
     reading = saved && saved.date === today && Array.isArray(saved.cards) ? saved : { date: today, cards: [] };
-    slots.forEach((s) => { s.replaceChildren(); s.classList.remove('filled', 'active'); });
+    slots.forEach((s) => { s.replaceChildren(); s.classList.remove('filled', 'active', 'puppy-on'); });
     reading.cards.forEach(placeCard);
 
     busy = true;
     refreshDeck();
     const n = reading.cards.length;
+    notMe.textContent = `Non sei ${profile.name}?`;
+    notMe.hidden = false;
     if (n >= 3) {
+      slots[2].classList.add('puppy-on');
       await say([
-        `${name}, le carte hanno già parlato per te oggi.`,
+        `${profile.name}, le carte hanno già parlato per te oggi.`,
         'Tocca una carta per riascoltarne la voce. Il mazzo riposerà fino a domani.',
       ]);
       startCountdown();
     } else if (n > 0) {
-      await say([`${name}, la lettura è rimasta sospesa.`, 'Le carte ti attendono: tocca il mazzo per continuare.']);
+      await say([`${profile.name}, la lettura è rimasta sospesa.`, 'Le carte ti attendono: tocca il mazzo per continuare.']);
     } else {
-      await say(DEDICA.greeting);
+      await say(profile.greeting);
     }
     busy = false;
     refreshDeck();
   }
+
+  // ---------- il nome ----------
+  async function askName() {
+    reading = null;
+    busy = true;
+    slots.forEach((s) => { s.replaceChildren(); s.classList.remove('filled', 'active', 'puppy-on'); });
+    countdown.textContent = '';
+    clearInterval(timer);
+    notMe.hidden = true;
+    deck.classList.add('away');
+    refreshDeck();
+    await say(['Una presenza si risveglia tra le carte…', 'Chi sei, viandante? Sussurrami il tuo nome.']);
+    form.hidden = false;
+    input.value = '';
+    input.focus({ preventScroll: true });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = cleanName(input.value);
+    if (!v) { input.focus(); return; }
+    name = v;
+    profile = profileFor(name);
+    store.set(KEY_NAME, name);
+    input.blur();
+    form.hidden = true;
+    deck.classList.remove('away');
+    start();
+  });
+
+  notMe.addEventListener('click', () => {
+    if (busy) return;
+    store.del(KEY_NAME);
+    name = null;
+    profile = null;
+    askName();
+  });
 
   deck.addEventListener('click', draw);
   deck.addEventListener('keydown', (e) => {
@@ -395,5 +515,5 @@
     requestAnimationFrame(frame);
   })();
 
-  start();
+  if (name) start(); else askName();
 })();
