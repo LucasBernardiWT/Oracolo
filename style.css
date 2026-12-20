@@ -46,9 +46,7 @@ html, body {
   font-size: .78rem;
   color: var(--gold);
   opacity: .85;
-  padding: 8px 20px 8px calc(20px + .45em); /* area di tocco più ampia */
-  -webkit-user-select: none;
-  user-select: none;
+  padding-left: .45em;
 }
 
 /* ---- La voce dello spirito ---- */
@@ -314,4 +312,10 @@ html, body {
   position: absolute; top: 0; bottom: 0; left: 50%; z-index: 20;
   width: min(86vw, 340px); margin-left: calc(min(86vw, 340px) / -2);
   justify-content: center;
+}
+
+/* iPhone: Safari fa arrivare i tocchi sulle zone "vuote" alla pagina solo se sono
+   cliccabili. Serve al "tocca per continuare" e al reset segreto. */
+@media (hover: none) {
+  .stage { cursor: pointer; }
 }
