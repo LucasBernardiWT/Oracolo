@@ -391,19 +391,21 @@
   }
 
   // ---------- trucco segreto (test e debug) ----------
-  // 13 tocchi rapidi sul conto alla rovescia cancellano la lettura di oggi e riaprono il mazzo.
+  // 13 tocchi rapidi sulla scritta "✦ Arcana ✦" in alto cancellano le letture di oggi
+  // di tutti i nomi su questo telefono e ricaricano la pagina. Funziona anche prima del nome.
   let secretTaps = 0;
   let secretTimer = null;
-  countdown.addEventListener('click', () => {
+  $('.brand').addEventListener('click', () => {
     secretTaps++;
     clearTimeout(secretTimer);
     secretTimer = setTimeout(() => { secretTaps = 0; }, 1500);
-    if (secretTaps >= 13 && !busy) {
-      secretTaps = 0;
-      store.del(readingKey());
-      clearInterval(timer);
-      countdown.textContent = '';
-      start();
+    if (secretTaps >= 13) {
+      try {
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith('arcana.reading'))
+          .forEach((k) => localStorage.removeItem(k));
+      } catch { /* storage non disponibile */ }
+      location.reload();
     }
   });
 

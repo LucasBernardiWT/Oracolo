@@ -46,7 +46,9 @@ html, body {
   font-size: .78rem;
   color: var(--gold);
   opacity: .85;
-  padding-left: .45em;
+  padding: 8px 20px 8px calc(20px + .45em); /* area di tocco più ampia */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ---- La voce dello spirito ---- */
