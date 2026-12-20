@@ -70,7 +70,7 @@ const ARCANA = [
     rev: "Manca un ultimo passo per chiudere il cerchio. Qualcosa lasciato a metà chiede di essere completato." },
   // Carta speciale, fuori dal mazzo: non esce mai a caso, solo nei giorni indicati
   // da un profilo (vedi "special" in sara.js).
-  { n: '✦', name: 'Il Bassotto', g: 'm', special: true, k: 'amore', kr: 'amore',
+  { n: '✦', name: 'Il Bassotto', g: 'm', special: true, k: 'felicità', kr: 'felicità',
     up: "Questa carta non esiste in nessun altro mazzo. È apparsa solo per te, e solo oggi.",
     rev: "Questa carta non esiste in nessun altro mazzo. È apparsa solo per te, e solo oggi." },
 ];

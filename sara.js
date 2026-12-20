@@ -88,11 +88,10 @@ const PROFILE_SARA = {
     'Quando sei pronta, tocca il mazzo.',
   ],
   // Chiusura della lettura: ne viene scelta una diversa ogni giorno
-  // Chiusura breve: la lettura finisce con questa frase, poi
+  // Chiusura breve: questa frase, le tre parole, poi
   // "Le carte hanno parlato, Sara." e "Torna da me domani."
   dreams: [
     'Vedo una porta tutta tua e un lavoro in cui le tue idee arrivano alle persone. La strada c\'è, e la stai già percorrendo.',
   ],
-  keywords: false, // niente "Porta con te tre parole"
   lastVision: ['Torna da me domani.'],
 };
