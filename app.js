@@ -429,7 +429,11 @@
     } else if (n > 0) {
       await say([`${profile.name}, la lettura è rimasta sospesa.`, 'Le carte ti attendono: tocca il mazzo per continuare.']);
     } else {
-      await say(profile.greeting);
+      const greet = [...profile.greeting];
+      if (profile.birthday && today.slice(5) === profile.birthday) {
+        greet.splice(1, 0, 'Oggi le stelle sono in festa per te: buon compleanno.');
+      }
+      await say(greet);
     }
     busy = false;
     refreshDeck();

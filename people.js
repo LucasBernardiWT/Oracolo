@@ -1,11 +1,11 @@
 // Le persone con una lettura dedicata.
 // La chiave è il nome in minuscolo e senza accenti: "Sara", "sara" e "SARA" sono la stessa persona.
 // Un profilo può avere: name, cards (un messaggio per carta, vedi sara.js), greeting,
-// dreams, lastVision, puppy, special. Ciò che manca viene preso dal profilo generico qui sotto.
+// dreams, lastVision, puppy, special, birthday. Ciò che manca viene preso dal profilo generico qui sotto.
 const PEOPLE = {
   sara: PROFILE_SARA,
   barbara: { name: 'Barbara' }, // in attesa delle informazioni
-  martina: { name: 'Martina' }, // in attesa delle informazioni
+  martina: PROFILE_MARTINA,
 };
 
 // Lettura per chi non ha (ancora) un profilo dedicato: significato classico delle carte.
@@ -37,5 +37,6 @@ function profileFor(name) {
     lastVision: p.lastVision || DEFAULT_PROFILE.lastVision,
     puppy: !!p.puppy,
     special: p.special || null,
+    birthday: p.birthday || null, // 'MM-GG': quel giorno lo spirito fa gli auguri
   };
 }
