@@ -249,9 +249,9 @@
     const day = Math.floor(Date.parse(reading.date) / 864e5);
     const ds = profile.dreams;
     const dream = ds[((day % ds.length) + ds.length) % ds.length];
-    const vision = [...profile.lastVision];
-    if (profile.puppy) vision[0] = { text: vision[0], onShow: showPuppy };
-    return [tone, future, dream, words, `Le carte hanno parlato, ${profile.name}.`, ...vision];
+    // per chi lo deve ricevere, il bassottino affiora sulla carta del Futuro con la frase di congedo
+    const spoken = { text: `Le carte hanno parlato, ${profile.name}.`, onShow: profile.puppy ? showPuppy : null };
+    return [tone, future, dream, ...(profile.keywords ? [words] : []), spoken, ...profile.lastVision];
   }
 
   // La sorpresa: il bassottino affiora sulla carta del Futuro.

@@ -37,6 +37,7 @@ function profileFor(name) {
     lastVision: p.lastVision || DEFAULT_PROFILE.lastVision,
     puppy: !!p.puppy,
     special: p.special || null,
+    keywords: p.keywords !== false, // le tre parole chiave nella chiusura
     birthday: p.birthday || null, // 'MM-GG': quel giorno lo spirito fa gli auguri
   };
 }

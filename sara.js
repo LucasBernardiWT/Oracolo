@@ -3,7 +3,7 @@
 // Sono allusioni, non dichiarazioni: devono sembrare intuizioni dello spirito.
 // Temi nascosti: lo stage in QA, il sogno del marketing farmaceutico, una casa
 // tutta sua, la forza di essere partita lontano da casa.
-// Il bassotto non compare mai nelle carte: è la visione finale (lastVision).
+// Il bassotto non compare nei messaggi: appare solo disegnato sulla carta del Futuro.
 const PROFILE_SARA = {
   name: 'Sara',
   puppy: true, // la sorpresa del bassottino nella visione finale
@@ -88,17 +88,11 @@ const PROFILE_SARA = {
     'Quando sei pronta, tocca il mazzo.',
   ],
   // Chiusura della lettura: ne viene scelta una diversa ogni giorno
+  // Chiusura breve: la lettura finisce con questa frase, poi
+  // "Le carte hanno parlato, Sara." e "Torna da me domani."
   dreams: [
     'Vedo una porta tutta tua e un lavoro in cui le tue idee arrivano alle persone. La strada c\'è, e la stai già percorrendo.',
-    'Ciò che desideri non è un miraggio: è una porta che si apre a chi bussa con ostinazione. E tu ne hai da vendere.',
-    'Un giorno girerai la chiave di casa tua, e sarà il suono più bello del mondo. Le carte lo hanno visto.',
-    'Sei partita da sola e sei ancora in piedi. Ciò che desideri non è troppo: è esattamente ciò che ti spetta.',
   ],
-  // L'ultimo messaggio di ogni lettura: la sorpresa del bassotto,
-  // che nello stesso momento compare disegnato sulla carta del Futuro.
-  lastVision: [
-    'Ma prima di lasciarti andare… guarda ancora l\'ultima carta.',
-    'Vedo un bassottino bellissimo e coccolone che ti corre incontro. Ti amerà tantissimo, Sara: le carte non mentono.',
-    'Torna da me domani.',
-  ],
+  keywords: false, // niente "Porta con te tre parole"
+  lastVision: ['Torna da me domani.'],
 };
